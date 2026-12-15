@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function orgMember(orgId) {
+      return get(/databases/$(database)/documents/memberships/$(request.auth.uid + '_' + orgId));
+    }
+
+    function hasOrgRole(orgId, roles) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/memberships/$(request.auth.uid + '_' + orgId))
+        && orgMember(orgId).data.role in roles;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && request.auth.token.super_admin == true;
+    }
+
+    match /organizations/{orgId} {
+      allow read: if isSuperAdmin() || hasOrgRole(orgId, ['org_admin', 'project_manager', 'consultant', 'auditor']);
+      allow create: if isSignedIn();
+      allow update, delete: if isSuperAdmin() || hasOrgRole(orgId, ['org_admin']);
+    }
+
+    match /memberships/{membershipId} {
+      allow read: if isSignedIn() && (isSuperAdmin() || resource.data.userId == request.auth.uid || hasOrgRole(resource.data.orgId, ['org_admin']));
+      allow write: if isSuperAdmin() || hasOrgRole(request.resource.data.orgId, ['org_admin']);
+    }
+
+    match /projects/{projectId} {
+      allow read: if isSuperAdmin() || hasOrgRole(resource.data.orgId, ['org_admin', 'project_manager', 'consultant', 'auditor']);
+      allow create: if isSuperAdmin() || hasOrgRole(request.resource.data.orgId, ['org_admin', 'project_manager', 'consultant']);
+      allow update: if isSuperAdmin() || hasOrgRole(resource.data.orgId, ['org_admin', 'project_manager', 'consultant']);
+      allow delete: if isSuperAdmin() || hasOrgRole(resource.data.orgId, ['org_admin', 'project_manager']);
+
+      match /{subcollection}/{docId} {
+        allow read: if isSuperAdmin() || hasOrgRole(get(/databases/$(database)/documents/projects/$(projectId)).data.orgId, ['org_admin', 'project_manager', 'consultant', 'auditor']);
+        allow write: if isSuperAdmin() || hasOrgRole(get(/databases/$(database)/documents/projects/$(projectId)).data.orgId, ['org_admin', 'project_manager', 'consultant']);
+      }
+    }
+
+    match /activity_logs/{logId} {
+      allow read: if isSuperAdmin() || hasOrgRole(resource.data.orgId, ['org_admin', 'project_manager', 'auditor']);
+      allow create: if isSignedIn();
+      allow update, delete: if false; // Immutable audit trail
+    }
+  }
+}
