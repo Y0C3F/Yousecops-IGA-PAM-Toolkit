@@ -610,9 +610,18 @@
           h('h2', { className: 'text-xl font-bold' }, t.est.title),
           h('p', { className: 'text-xs mt-1', style: { color: 'var(--text-secondary)' } }, t.est.subtitle)
         ),
-        h('label', { className: 'ft-btn-secondary cursor-pointer' },
-          t.est.importCsv,
-          h('input', { type: 'file', accept: '.csv,.xlsx,.xls', className: 'hidden', onChange: handleImport })
+        h('div', { className: 'flex flex-wrap gap-2' },
+          h('button', {
+            className: 'ft-btn-secondary',
+            onClick: () => Engine.exportCsv([
+              { name: 'SAP S/4HANA', connectorType: 'native', complexity: 'High', environments: 3 },
+              { name: 'Salesforce', connectorType: 'scim', complexity: 'Low', environments: 2 }
+            ], 'Yousecops_Apps_Import_Template.csv')
+          }, t.docs.downloadTpl),
+          h('label', { className: 'ft-btn-secondary cursor-pointer' },
+            t.est.importCsv,
+            h('input', { type: 'file', accept: '.csv,.xlsx,.xls', className: 'hidden', onChange: handleImport })
+          )
         )
       ),
 
