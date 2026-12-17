@@ -420,7 +420,11 @@
           ),
           h('p', { className: 'text-xs', style: { color: 'var(--text-secondary)' } }, d.importDesc),
           h('table', { className: 'ft-table' },
-            h('thead', null, h('tr', null, h('th', null, 'Column'), h('th', null, 'Rule'), h('th', null, 'Examples'))),
+            h('thead', null, h('tr', null,
+              h('th', null, lang === 'fr' ? 'Colonne' : 'Column'),
+              h('th', null, lang === 'fr' ? 'Règle' : 'Rule'),
+              h('th', null, lang === 'fr' ? 'Exemples' : 'Examples')
+            )),
             h('tbody', null,
               d.cols.map(c =>
                 h('tr', { key: c.col },
@@ -455,7 +459,11 @@
       h('div', { className: 'ft-card p-5 overflow-x-auto space-y-3' },
         h('h3', { className: 'text-base font-bold' }, d.connTableTitle),
         h('table', { className: 'ft-table' },
-          h('thead', null, h('tr', null, h('th', null, 'ID'), h('th', null, 'Connector'), h('th', null, 'Base Days'))),
+          h('thead', null, h('tr', null,
+            h('th', null, 'ID'),
+            h('th', null, lang === 'fr' ? 'Connecteur' : 'Connector'),
+            h('th', null, lang === 'fr' ? 'Jours de base' : 'Base Days')
+          )),
           h('tbody', null,
             Catalog.CONNECTORS.map(c =>
               h('tr', { key: c.id },

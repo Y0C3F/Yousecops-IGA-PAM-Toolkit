@@ -521,9 +521,14 @@
                   h('span', { className: 'text-blue-600' }, `${cp.pct}% (${cp.answered}/${cp.total})`)
                 ),
                 h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-1.5' },
-                  Object.entries(c.answers || {}).filter(([, v]) => String(v).trim() !== '').map(([k, v]) =>
-                    h('div', { key: k }, h('span', { className: 'font-semibold' }, `${k}: `), h('span', { style: { color: 'var(--text-secondary)' } }, v))
-                  )
+                  Object.entries(c.answers || {}).filter(([, v]) => String(v).trim() !== '').map(([k, v]) => {
+                    let qLabel = k;
+                    for (const sec of Catalog.SCOPING_QUESTIONNAIRE) {
+                      const found = sec.questions.find(q => q.id === k);
+                      if (found) { qLabel = lang === 'fr' ? found.fr : found.en; break; }
+                    }
+                    return h('div', { key: k }, h('span', { className: 'font-semibold' }, `${qLabel}: `), h('span', { style: { color: 'var(--text-secondary)' } }, v));
+                  })
                 )
               );
             })
